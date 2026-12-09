@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clima Sensor Database</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
+header{padding:24px 5%;background:#163b70;color:white}
+header h1{margin:0;font-size:25px}
+header p{color:#dbeafe}
+main{max-width:1500px;margin:auto;padding:24px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn{display:inline-block;padding:10px 14px;border-radius:8px;text-decoration:none;border:0;cursor:pointer;font-weight:bold}
+.primary{background:#2563eb;color:white}
+.danger{background:#dc2626;color:white}
+.secondary{background:white;border:1px solid #cbd5e1;color:#334155}
+.panel{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:18px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1600px}
+th,td{padding:12px;text-align:left;white-space:nowrap;border-bottom:1px solid #e2e8f0;font-size:13px}
+th{background:#f8fafc;color:#64748b;font-size:11px;text-transform:uppercase}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;background:#eff6ff;color:#1d4ed8;font-weight:bold;font-size:11px}
+footer{text-align:center;padding:25px;color:#94a3b8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+    <h1>Clima Environmental Sensor Database</h1>
+    <p>Stored sensor readings, hardware status, and predictive forecasts</p>
+</header>
+
+<main>
+    <div class="toolbar">
+        <a class="btn primary" href="{{ url_for('index') }}">Dashboard</a>
+        {% if monitoring %}
+            <a class="btn danger" href="{{ url_for('stop') }}">Stop Monitoring</a>
+        {% else %}
+            <a class="btn primary" href="{{ url_for('start') }}">Start Monitoring</a>
+        {% endif %}
+        <a class="btn secondary" href="{{ url_for('fetch_now') }}">Fetch Now</a>
+        <form method="POST" action="{{ url_for('delete_database') }}"
+              onsubmit="return confirm('Delete all stored records?');">
+            <button class="btn danger" type="submit">Delete All Records</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Sensor and Prediction History</h2>
+        <p>Total records displayed: {{ records|length }}</p>
+
+        {% if records %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>System Time</th>
+                        <th>Temperature</th><th>Temp Level</th>
+                        <th>Humidity</th><th>Humidity Level</th>
+                        <th>Air Quality Sensor</th><th>Air Level</th>
+                        <th>Dust</th><th>Light</th><th>Light Status</th>
+                        <th>Pressure</th><th>Rain API Value</th><th>Rain ADC</th>
+                        <th>Actual Rain Status</th><th>5-Min Rain Warning</th>
+                        <th>Rain Probability</th><th>Weather Prediction</th>
+                        <th>Weather Confidence</th><th>Air Quality Prediction</th>
+                        <th>AQ Confidence</th><th>Fan</th><th>Pump</th>
+                        <th>Fan Recommendation</th>
+                        <th>Temperature +15m</th><th>Humidity +15m</th>
+                        <th>Temperature +30m</th><th>Humidity +30m</th>
+                        <th>Temperature +60m</th><th>Humidity +60m</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in records %}
+                    <tr>
+                        <td>{{ r["id"] }}</td>
+                        <td>{{ r["system_timestamp"] or "N/A" }}</td>
+                        <td>{{ r["temperature"] if r["temperature"] is not none else "N/A" }}</td>
+                        <td>{{ r["temperature_level"] or "N/A" }}</td>
+                        <td>{{ r["humidity"] if r["humidity"] is not none else "N/A" }}</td>
+                        <td>{{ r["humidity_level"] or "N/A" }}</td>
+                        <td>{{ r["gas"] if r["gas"] is not none else "N/A" }}</td>
+                        <td>{{ r["gas_level"] or "N/A" }}</td>
+                        <td>{{ r["dust"] if r["dust"] is not none else "N/A" }}</td>
+                        <td>{{ r["light"] if r["light"] is not none else "N/A" }}</td>
+                        <td>{{ r["light_status"] or "N/A" }}</td>
+                        <td>{{ r["pressure"] if r["pressure"] is not none else "N/A" }}</td>
+                        <td><span class="pill">{{ r["rain_value"] or "N/A" }}</span></td>
+                        
+                        <td><span class="pill">{{ r["rain_status"] or "UNKNOWN" }}</span></td>
+                        <td>{{ r["rain_warning_5m"] or "INSUFFICIENT HISTORY" }}</td>
+                        <td>
+                            {% if r["rain_probability_5m"] is not none %}
+                                {{ "%.1f"|format(r["rain_probability_5m"] * 100) }}%
+                            {% else %}N/A{% endif %}
+                        </td>
+                        <td>{{ r["weather_prediction"] or "N/A" }}</td>
+                        <td>
+                            {% if r["weather_confidence"] is not none %}
+                                {{ "%.1f"|format(r["weather_confidence"]) }}%
+                            {% else %}N/A{% endif %}
+                        </td>
+                        <td>{{ r["air_quality_prediction"] or "N/A" }}</td>
+                        <td>
+                            {% if r["air_quality_confidence"] is not none %}
+                                {{ "%.1f"|format(r["air_quality_confidence"]) }}%
+                            {% else %}N/A{% endif %}
+                        </td>
+                        <td>{{ r["fan_status"] or "UNKNOWN" }}</td>
+                        <td>{{ r["pump_status"] or "UNKNOWN" }}</td>
+                        <td>{{ r["fan_recommendation"] or "N/A" }}</td>
+                        <td>{{ "%.2f"|format(r["temperature_forecast_15m"]) if r["temperature_forecast_15m"] is not none else "N/A" }}</td>
+                        <td>{{ "%.2f"|format(r["humidity_forecast_15m"]) if r["humidity_forecast_15m"] is not none else "N/A" }}</td>
+                        <td>{{ "%.2f"|format(r["temperature_forecast_30m"]) if r["temperature_forecast_30m"] is not none else "N/A" }}</td>
+                        <td>{{ "%.2f"|format(r["humidity_forecast_30m"]) if r["humidity_forecast_30m"] is not none else "N/A" }}</td>
+                        <td>{{ "%.2f"|format(r["temperature_forecast_60m"]) if r["temperature_forecast_60m"] is not none else "N/A" }}</td>
+                        <td>{{ "%.2f"|format(r["humidity_forecast_60m"]) if r["humidity_forecast_60m"] is not none else "N/A" }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>No records stored yet. Click Fetch Now or Start Monitoring.</p>
+        {% endif %}
+    </div>
+</main>
+
+<footer>Clima Environmental Monitoring · SQLite · Predictive Forecast History</footer>
+</body>
+</html>

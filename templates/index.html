@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Climate Environmental Monitoring</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+* {
+    box-sizing: border-box;
+}
+:root {
+    --primary: #2563eb;
+    --cyan: #06b6d4;
+    --text: #172033;
+    --muted: #64748b;
+    --glass: rgba(255, 255, 255, 0.82);
+    --border: rgba(255, 255, 255, 0.9);
+}
+
+body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 10% 10%, #dbeafe 0, transparent 30%),
+        radial-gradient(circle at 90% 30%, #cffafe 0, transparent 30%),
+        radial-gradient(circle at 50% 90%, #e0e7ff 0, transparent 35%),
+        linear-gradient(135deg, #f5f8ff, #edf5ff 50%, #f5fbff);
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+/* Animated background bubbles */
+.bubble-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -180px;
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        rgba(59, 130, 246, 0.16),
+        rgba(6, 182, 212, 0.10)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: inset 0 0 25px rgba(255,255,255,0.35);
+    animation: floatBubble linear infinite;
+}
+
+.bubble:nth-child(1) {
+    width: 90px;
+    height: 90px;
+    left: 5%;
+    animation-duration: 24s;
+}
+
+.bubble:nth-child(2) {
+    width: 150px;
+    height: 150px;
+    left: 18%;
+    animation-duration: 32s;
+    animation-delay: -8s;
+}
+
+.bubble:nth-child(3) {
+    width: 55px;
+    height: 55px;
+    left: 35%;
+    animation-duration: 20s;
+    animation-delay: -4s;
+}
+
+.bubble:nth-child(4) {
+    width: 120px;
+    height: 120px;
+    left: 52%;
+    animation-duration: 29s;
+    animation-delay: -12s;
+}
+
+.bubble:nth-child(5) {
+    width: 75px;
+    height: 75px;
+    left: 70%;
+    animation-duration: 23s;
+    animation-delay: -7s;
+}
+
+.bubble:nth-child(6) {
+    width: 180px;
+    height: 180px;
+    left: 84%;
+    animation-duration: 35s;
+    animation-delay: -15s;
+}
+
+.bubble:nth-child(7) {
+    width: 45px;
+    height: 45px;
+    left: 94%;
+    animation-duration: 19s;
+    animation-delay: -5s;
+}
+
+@keyframes floatBubble {
+    0% {
+        transform: translateY(0) translateX(0) rotate(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.8;
+    }
+    50% {
+        transform: translateY(-55vh) translateX(35px) rotate(180deg);
+    }
+    90% {
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateY(-125vh) translateX(-25px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+/* Header */
+header {
+    position: relative;
+    overflow: hidden;
+    padding: 34px 5%;
+    color: white;
+    background: linear-gradient(120deg, #102a56, #1d4ed8 55%, #0891b2);
+    box-shadow: 0 12px 35px rgba(30, 64, 175, 0.22);
+}
+
+header::before,
+header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.16);
+    pointer-events: none;
+}
+
+header::before {
+    width: 270px;
+    height: 270px;
+    right: 7%;
+    top: -190px;
+}
+
+header::after {
+    width: 190px;
+    height: 190px;
+    right: 17%;
+    bottom: -150px;
+}
+
+.header-content {
+    max-width: 1500px;
+    margin: auto;
+    position: relative;
+    z-index: 1;
+}
+
+.header-tag {
+    display: inline-block;
+    padding: 7px 12px;
+    margin-bottom: 12px;
+    border-radius: 30px;
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    font-weight: 800;
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(25px, 3vw, 36px);
+    letter-spacing: -0.8px;
+}
+
+header p {
+    margin: 10px 0 0;
+    color: #dbeafe;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+/* Main layout */
+.container {
+    max-width: 1500px;
+    margin: auto;
+    padding: 28px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 16px;
+    border-radius: 11px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, background .2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(15,23,42,0.12);
+}
+
+.primary {
+    background: linear-gradient(120deg, #2563eb, #0891b2);
+    color: white;
+}
+
+.danger {
+    background: linear-gradient(120deg, #dc2626, #ea580c);
+    color: white;
+}
+
+.secondary {
+    background: rgba(255,255,255,0.85);
+    color: #334155;
+    border-color: rgba(148,163,184,0.35);
+    backdrop-filter: blur(12px);
+}
+
+#monitorStatus {
+    margin-left: auto;
+    cursor: default;
+    color: #1d4ed8;
+    background: rgba(219,234,254,0.8);
+    border-color: #bfdbfe;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 32px 0 17px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+}
+
+.section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 25px;
+    border-radius: 10px;
+    background: linear-gradient(#2563eb, #06b6d4);
+}
+
+/* Glass cards */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+}
+
+.card,
+.panel {
+    position: relative;
+    min-width: 0;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 22px;
+    box-shadow:
+        0 8px 28px rgba(30,64,175,0.055),
+        0 2px 5px rgba(15,23,42,0.025);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.card {
+    overflow: hidden;
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    right: -43px;
+    top: -43px;
+    background: linear-gradient(
+        135deg,
+        rgba(59,130,246,0.10),
+        rgba(6,182,212,0.06)
+    );
+    pointer-events: none;
+}
+
+.card:hover,
+.panel:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 34px rgba(30,64,175,0.12);
+}
+
+.label {
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.5;
+}
+
+.value {
+    position: relative;
+    z-index: 1;
+    font-size: 27px;
+    font-weight: 850;
+    margin: 15px 0;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+    letter-spacing: -0.7px;
+}
+
+.sub {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.pill {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 30px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .3px;
+}
+
+.good {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.warn {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.bad {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Predictions */
+.prediction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.panel h3 {
+    margin: 0 0 18px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.prediction-grid .panel {
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(90deg, #2563eb, #06b6d4) 1;
+    border-image-slice: 1;
+}
+
+.prediction-grid .value {
+    font-size: 23px;
+    line-height: 1.4;
+}
+
+/* Forecast */
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.forecast-item {
+    padding: 18px;
+    background: linear-gradient(135deg, rgba(239,246,255,.9), rgba(236,254,255,.9));
+    border: 1px solid rgba(191,219,254,.8);
+    border-radius: 14px;
+}
+
+.forecast-item b {
+    display: block;
+    font-size: 23px;
+    margin: 10px 0;
+    color: #1d4ed8;
+    overflow-wrap: anywhere;
+}
+
+.chart-wrap {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+/* Table */
+.table-wrap {
+    overflow-x: auto;
+    padding: 0;
+}
+
+.table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 15px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    background: #eff6ff;
+    color: #475569;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+tbody tr {
+    transition: background .2s;
+}
+
+tbody tr:hover {
+    background: rgba(219,234,254,0.5);
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.error {
+    padding: 14px 17px;
+    background: rgba(254,226,226,.9);
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    padding: 35px 15px 20px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.empty-state h3 {
+    margin-top: 0;
+}
+
+@media (max-width: 800px) {
+    .container {
+        padding: 20px;
+    }
+
+    header {
+        padding: 28px 22px;
+    }
+
+    #monitorStatus {
+        margin-left: 0;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prediction-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .container {
+        padding: 14px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    .toolbar {
+        gap: 8px;
+    }
+
+    .btn {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    #monitorStatus {
+        width: 100%;
+    }
+
+    .grid,
+    .prediction-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card,
+    .panel {
+        padding: 18px;
+    }
+
+    .value {
+        font-size: 24px;
+    }
+
+    .forecast-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-wrap {
+        height: 290px;
+    }
+
+    .section-title {
+        font-size: 19px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bubble {
+        animation: none;
+        display: none;
+    }
+
+    .card,
+    .panel,
+    .btn {
+        transition: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bubble-background" aria-hidden="true">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+</div>
+
+<header>
+    <div class="header-content">
+        <div class="header-tag">SMART ENVIRONMENTAL INTELLIGENCE</div>
+        <h1>Clima Environmental Monitoring System</h1>
+        <p>Live sensor monitoring · Hybrid LSTM-XGBoost forecasts · Rain warning</p>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="toolbar">
+        {% if monitoring %}
+            <a class="btn danger" href="{{ url_for('stop') }}">Stop Monitoring</a>
+        {% else %}
+            <a class="btn primary" href="{{ url_for('start') }}">Start Monitoring</a>
+        {% endif %}
+
+        <a class="btn secondary" href="{{ url_for('fetch_now') }}">Fetch Now</a>
+        <a class="btn secondary" href="{{ url_for('database_page') }}">Open Database</a>
+
+        <span class="btn secondary" id="monitorStatus">
+            {{ "MONITORING RUNNING" if monitoring else "MONITORING STOPPED" }}
+        </span>
+    </div>
+
+    {% if last_error %}
+    <div class="error" id="errorBox">{{ last_error }}</div>
+    {% else %}
+    <div class="error" id="errorBox" hidden></div>
+    {% endif %}
+
+    <h2 class="section-title">Live Sensor Readings</h2>
+
+    {% if latest %}
+    <div class="grid">
+
+        <div class="card">
+            <div class="label">Temperature</div>
+            <div class="value" id="temperature">{{ "%.2f"|format(latest["temperature"] or 0) }} °C</div>
+            <span class="pill" id="temperatureLevel">{{ latest["temperature_level"] or "N/A" }}</span>
+        </div>
+
+        <div class="card">
+            <div class="label">Humidity</div>
+            <div class="value" id="humidity">{{ "%.2f"|format(latest["humidity"] or 0) }} %</div>
+            <span class="pill" id="humidityLevel">{{ latest["humidity_level"] or "N/A" }}</span>
+        </div>
+
+        <div class="card">
+            <div class="label">Air Quality Sensor</div>
+            <div class="value" id="gas">{{ latest["gas"] if latest["gas"] is not none else "N/A" }}</div>
+            <span class="pill" id="gasLevel">{{ latest["gas_level"] or "N/A" }}</span>
+        </div>
+
+        <div class="card">
+            <div class="label">Dust</div>
+            <div class="value" id="dust">{{ latest["dust"] if latest["dust"] is not none else "N/A" }}</div>
+            <div class="sub">API sensor reading</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Light</div>
+            <div class="value" id="light">{{ latest["light"] if latest["light"] is not none else "N/A" }}</div>
+            <span class="pill" id="lightStatus">{{ latest["light_status"] or "N/A" }}</span>
+        </div>
+
+        <div class="card">
+            <div class="label">Pressure</div>
+            <div class="value" id="pressure">{{ latest["pressure"] if latest["pressure"] is not none else "N/A" }} hPa</div>
+            <div class="sub">Atmospheric pressure</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Rain Sensor ADC</div>
+            <div class="value" id="rainValue">
+                {{ latest["rain_adc"] if latest["rain_adc"] is not none else "N/A" }}
+            </div>
+            <div class="sub">Raw numeric rain sensor reading</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Rain Status</div>
+            <div class="value" style="font-size:22px" id="rainStatus">
+                {{ latest["rain_status"] or "NUMERIC RAIN VALUE REQUIRED" }}
+            </div>
+            <div class="sub">Rain sensor classification</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Fan Status</div>
+            <div class="value" id="fanStatus">{{ latest["fan_status"] or "UNKNOWN" }}</div>
+            <div class="sub">Actual API/hardware status</div>
+        </div>
+
+        <div class="card">
+            <div class="label">Pump Status</div>
+            <div class="value" id="pumpStatus">{{ latest["pump_status"] or "UNKNOWN" }}</div>
+            <div class="sub">Actual API/hardware status</div>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">AI Predictions</h2>
+
+    <div class="prediction-grid">
+
+        <div class="panel">
+            <div class="label">Weather Classification</div>
+            <div class="value" id="weatherPrediction">{{ latest["weather_prediction"] or "N/A" }}</div>
+            <div class="sub">
+                Confidence:
+                <span id="weatherConfidence">{{ "%.1f"|format(latest["weather_confidence"] or 0) }}</span>%
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="label">Air Quality Classification</div>
+            <div class="value" id="airPrediction">{{ latest["air_quality_prediction"] or "N/A" }}</div>
+            <div class="sub">
+                Confidence:
+                <span id="airConfidence">{{ "%.1f"|format(latest["air_quality_confidence"] or 0) }}</span>%
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="label">Five-Minute Rain Warning</div>
+            <div class="value" id="rainWarning">{{ latest["rain_warning_5m"] or "INSUFFICIENT HISTORY" }}</div>
+            
+        </div>
+
+        <div class="panel">
+            <div class="label">Predictive Fan Recommendation</div>
+            <div class="value" style="font-size:19px" id="fanRecommendation">
+                {{ latest["fan_recommendation"] or "WAITING FOR FORECAST" }}
+            </div>
+            <div class="sub">Recommendation only; does not activate the relay</div>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Future Environmental Forecast</h2>
+
+    <div class="panel">
+        <h3>Temperature and Humidity Forecast — 15, 30 and 60 Minutes</h3>
+
+        <div class="chart-wrap">
+            <canvas id="forecastChart"></canvas>
+        </div>
+
+        <div class="forecast-grid" style="margin-top:20px">
+
+            <div class="forecast-item">
+                <span class="sub">15-Minute Forecast</span>
+                <b id="t15">
+                    {{ "%.2f"|format(latest["temperature_forecast_15m"]) if latest["temperature_forecast_15m"] is not none else "N/A" }} °C
+                </b>
+                <div class="sub" id="h15">
+                    {{ "%.2f"|format(latest["humidity_forecast_15m"]) if latest["humidity_forecast_15m"] is not none else "N/A" }}% humidity
+                </div>
+            </div>
+
+            <div class="forecast-item">
+                <span class="sub">30-Minute Forecast</span>
+                <b id="t30">
+                    {{ "%.2f"|format(latest["temperature_forecast_30m"]) if latest["temperature_forecast_30m"] is not none else "N/A" }} °C
+                </b>
+                <div class="sub" id="h30">
+                    {{ "%.2f"|format(latest["humidity_forecast_30m"]) if latest["humidity_forecast_30m"] is not none else "N/A" }}% humidity
+                </div>
+            </div>
+
+            <div class="forecast-item">
+                <span class="sub">60-Minute Forecast</span>
+                <b id="t60">
+                    {{ "%.2f"|format(latest["temperature_forecast_60m"]) if latest["temperature_forecast_60m"] is not none else "N/A" }} °C
+                </b>
+                <div class="sub" id="h60">
+                    {{ "%.2f"|format(latest["humidity_forecast_60m"]) if latest["humidity_forecast_60m"] is not none else "N/A" }}% humidity
+                </div>
+            </div>
+
+        </div>
+
+        <p class="sub" style="margin-top:18px">
+            Forecasts appear after the system has enough historical readings.
+            Model predictions are estimates, not guaranteed weather outcomes.
+        </p>
+    </div>
+
+    <h2 class="section-title">Recent Sensor History</h2>
+
+    <div class="panel table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Temperature</th>
+                    <th>Humidity</th>
+                    <th>Air</th>
+                    <th>Light</th>
+                    <th>Pressure</th>
+                    <th>Rain ADC</th>
+                    <th>Rain Status</th>
+                    <th>5-Min Warning</th>
+                    <th>Weather</th>
+                    <th>Air Quality</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyBody">
+                {% for r in records %}
+                <tr>
+                    <td>{{ r["system_timestamp"] }}</td>
+                    <td>{{ r["temperature"] }} °C</td>
+                    <td>{{ r["humidity"] }}%</td>
+                    <td>{{ r["gas"] }}</td>
+                    <td>{{ r["light"] }}</td>
+                    <td>{{ r["pressure"] }}</td>
+                    <td>{{ r["rain_adc"] if r["rain_adc"] is not none else "N/A" }}</td>
+                    <td>{{ r["rain_status"] or "UNKNOWN" }}</td>
+                    <td>{{ r["rain_warning_5m"] or "INSUFFICIENT HISTORY" }}</td>
+                    <td>{{ r["weather_prediction"] or "N/A" }}</td>
+                    <td>{{ r["air_quality_prediction"] or "N/A" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="panel empty-state">
+        <h3>No sensor records yet</h3>
+        <p>Click <b>Fetch Now</b> or Start Monitoring to collect API readings.</p>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        Clima Environmental Monitoring · SQLite History · Hybrid LSTM-XGBoost
+    </div>
+
+</div>
+
+<script>
+let forecastChart = null;
+
+function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+}
+
+function show(id, value, suffix = "") {
+    const el = document.getElementById(id);
+
+    if (el) {
+        el.textContent =
+            (value === null || value === undefined || value === "")
+                ? "N/A"
+                : String(value) + suffix;
+    }
+}
+
+function fmt(value, digits = 2) {
+    const n = num(value);
+    return n === null ? "N/A" : n.toFixed(digits);
+}
+
+function drawForecast(latest) {
+    const canvas = document.getElementById("forecastChart");
+    if (!canvas) return;
+
+    const labels = ["Now", "15 min", "30 min", "60 min"];
+
+    const t = [
+        num(latest.temperature),
+        num(latest.temperature_forecast_15m),
+        num(latest.temperature_forecast_30m),
+        num(latest.temperature_forecast_60m)
+    ];
+
+    const h = [
+        num(latest.humidity),
+        num(latest.humidity_forecast_15m),
+        num(latest.humidity_forecast_30m),
+        num(latest.humidity_forecast_60m)
+    ];
+
+    if (forecastChart) forecastChart.destroy();
+
+    forecastChart = new Chart(canvas, {
+        type: "line",
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: "Temperature (°C)",
+                    data: t,
+                    yAxisID: "y",
+                    borderColor: "#2563eb",
+                    backgroundColor: "rgba(37,99,235,0.12)",
+                    pointBackgroundColor: "#2563eb",
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    spanGaps: true
+                },
+                {
+                    label: "Humidity (%)",
+                    data: h,
+                    yAxisID: "y1",
+                    borderColor: "#0d9488",
+                    backgroundColor: "rgba(13,148,136,0.08)",
+                    pointBackgroundColor: "#0d9488",
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: false,
+                    spanGaps: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+            plugins: {
+                legend: {
+                    position: "top",
+                    labels: {
+                        usePointStyle: true,
+                        boxWidth: 8,
+                        padding: 18,
+                        font: {
+                            family: "Segoe UI",
+                            weight: "600"
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    }
+                },
+                y: {
+                    type: "linear",
+                    position: "left",
+                    title: {
+                        display: true,
+                        text: "Temperature (°C)"
+                    },
+                    grid: {
+                        color: "rgba(148,163,184,0.16)"
+                    }
+                },
+                y1: {
+                    type: "linear",
+                    position: "right",
+                    title: {
+                        display: true,
+                        text: "Humidity (%)"
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+function updateLatest(d) {
+    show("temperature", fmt(d.temperature) + " °C");
+    show("humidity", fmt(d.humidity) + " %");
+    show("gas", d.gas);
+    show("dust", d.dust);
+    show("light", d.light);
+
+    show(
+        "pressure",
+        d.pressure == null ? "N/A" : d.pressure + " hPa"
+    );
+
+    show("rainValue", d.rain_adc);
+    show(
+        "rainStatus",
+        d.rain_status || "NUMERIC RAIN VALUE REQUIRED"
+    );
+
+    show("fanStatus", d.fan_status || "UNKNOWN");
+    show("pumpStatus", d.pump_status || "UNKNOWN");
+
+    show("temperatureLevel", d.temperature_level);
+    show("humidityLevel", d.humidity_level);
+    show("gasLevel", d.gas_level);
+    show("lightStatus", d.light_status);
+
+    show("weatherPrediction", d.weather_prediction);
+    show("airPrediction", d.air_quality_prediction);
+
+    show("weatherConfidence", fmt(d.weather_confidence, 1));
+    show("airConfidence", fmt(d.air_quality_confidence, 1));
+
+    show(
+        "rainWarning",
+        d.rain_warning_5m || "INSUFFICIENT HISTORY"
+    );
+
+    show(
+        "rainProbability",
+        d.rain_probability_5m == null
+            ? "N/A"
+            : fmt(Number(d.rain_probability_5m) * 100, 1) + "%"
+    );
+
+    show(
+        "fanRecommendation",
+        d.fan_recommendation || "WAITING FOR FORECAST"
+    );
+
+    show("t15", fmt(d.temperature_forecast_15m) + " °C");
+    show("h15", fmt(d.humidity_forecast_15m) + "% humidity");
+
+    show("t30", fmt(d.temperature_forecast_30m) + " °C");
+    show("h30", fmt(d.humidity_forecast_30m) + "% humidity");
+
+    show("t60", fmt(d.temperature_forecast_60m) + " °C");
+    show("h60", fmt(d.humidity_forecast_60m) + "% humidity");
+
+    drawForecast(d);
+}
+
+async function refreshDashboard() {
+    try {
+        const response = await fetch(
+            "/api/status",
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) throw new Error("Status request failed");
+
+        const result = await response.json();
+
+        if (result.latest) {
+            updateLatest(result.latest);
+        }
+
+        const status = document.getElementById("monitorStatus");
+
+        if (status) {
+            status.textContent = result.monitoring
+                ? "MONITORING RUNNING"
+                : "MONITORING STOPPED";
+        }
+
+        const error = document.getElementById("errorBox");
+
+        if (error) {
+            error.hidden = !result.last_error;
+            error.textContent = result.last_error || "";
+        }
+
+        const recResponse = await fetch(
+            "/api/records",
+            { cache: "no-store" }
+        );
+
+        if (!recResponse.ok) throw new Error("Records request failed");
+
+        const recData = await recResponse.json();
+        const body = document.getElementById("historyBody");
+
+        if (body && recData.records) {
+            body.replaceChildren();
+
+            recData.records.forEach(r => {
+                const tr = document.createElement("tr");
+
+                const cells = [
+                    r.system_timestamp,
+                    r.temperature == null ? "N/A" : r.temperature + " °C",
+                    r.humidity == null ? "N/A" : r.humidity + "%",
+                    r.gas,
+                    r.light,
+                    r.pressure,
+                    r.rain_adc == null ? "N/A" : r.rain_adc,
+                    r.rain_status || "UNKNOWN",
+                    r.rain_warning_5m || "INSUFFICIENT HISTORY",
+                    r.weather_prediction || "N/A",
+                    r.air_quality_prediction || "N/A"
+                ];
+
+                cells.forEach(value => {
+                    const td = document.createElement("td");
+                    td.textContent = value == null ? "N/A" : value;
+                    tr.appendChild(td);
+                });
+
+                body.appendChild(tr);
+            });
+        }
+    } catch (e) {
+        console.log("Dashboard refresh error:", e);
+    }
+}
+
+{% if latest %}
+drawForecast({{ latest|tojson }});
+{% endif %}
+
+refreshDashboard();
+setInterval(refreshDashboard, 5000);
+</script>
+
+</body>
+</html>
